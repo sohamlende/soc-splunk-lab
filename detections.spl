@@ -1,0 +1,11 @@
+# Search 1 - all failed logins (66 events)
+index=soc_lab "LOGIN FAILURE"
+
+# Search 2 - failures per IP
+index=soc_lab "LOGIN FAILURE" | stats count by src_ip
+
+# Search 3 - brute force alert, threshold 10 (MITRE T1110)
+index=soc_lab "LOGIN FAILURE" | stats count by src_ip | where count > 10
+
+# Search 4 - did the attacker get in? (MITRE T1078, CRITICAL)
+index=soc_lab src_ip=203.0.113.50 "LOGIN SUCCESS"
