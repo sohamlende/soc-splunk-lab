@@ -72,7 +72,23 @@ Both searches are saved as scheduled alerts (cron `*/5 * * * *`) that add an ent
 
 ![Alert results](images/alert-results.png)
 
-The brute-force alert fired again on every 5-minute run for the same attack. In a real SOC that repeat noise causes alert fatigue, so the fix is throttling: suppress repeat triggers for the same IP for 24 hours.
+The brute-force alert fired again on every 5-minute run for the same attack. In a real SOC that repeat noise causes alert fatigue, so the alert is now throttled: after it fires, it stays quiet for 24 hours.
+
+### Dashboard
+
+`SOC Lab - Brute Force Monitoring` has two panels: failed logins per source IP (one giant bar for the attacker, small bars for normal users) and the attacker's timeline in 10-second buckets (steady failures, then a success in the last bucket).
+
+![Dashboard](images/dashboard.png)
+
+Timeline search:
+
+```spl
+index=soc_lab src_ip=203.0.113.50 | eval result=if(searchmatch("LOGIN SUCCESS"),"success","failure") | bin _time span=10s | chart count over _time by result
+```
+
+### Incident report
+
+The full write-up of the Critical alert (timeline, analysis, MITRE mapping, response actions) is in [INCIDENT_REPORT.md](INCIDENT_REPORT.md).
 
 ## Design choices
 
@@ -84,9 +100,10 @@ The brute-force alert fired again on every 5-minute run for the same attack. In 
 - [x] Load `auth.log` into Splunk
 - [x] Rebuild both detections as SPL searches
 - [x] Save both detections as scheduled alerts
-- [ ] Throttle the brute-force alert (24 hours per IP)
-- [ ] Build a Splunk dashboard
-- [ ] Write an incident report for the CRITICAL alert
+- [x] Throttle the brute-force alert (24 hours)
+- [x] Build a Splunk dashboard
+- [x] Write an incident report for the CRITICAL alert
+- [ ] Throttle per `src_ip` so a new attacker IP still alerts
 
 ## Author
 
